@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free AI Radar — truly free AI tools, no card required</title>
+<meta name="description" content="A curated radar of genuinely free AI tools: quotas, expiry dates and no-credit-card badges. 免费 AI 额度雷达：真正免费、免绑卡标注、到期提醒。">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header>
+  <h1>📡 Free AI Radar</h1>
+  <p class="tagline">Truly free AI tools — quotas, expiry dates, no-card badges.<br>真正免费的 AI 工具：额度、到期日、免绑卡标注。</p>
+  <p class="updated" id="updated"></p>
+</header>
+
+<section class="controls">
+  <input id="search" type="search" placeholder="Search tools… / 搜索工具…" aria-label="Search">
+  <div id="cats" class="cats"></div>
+  <label class="toggle"><input type="checkbox" id="nocard"> No card only / 只看免绑卡</label>
+  <label class="toggle"><input type="checkbox" id="expiring"> Expiring soon / 即将到期</label>
+</section>
+
+<p id="count" class="count"></p>
+<main id="grid" class="grid"></main>
+<p id="empty" class="empty" hidden>No tools match. / 没有匹配的工具。</p>
+
+<footer>
+  <p>Quotas change often — always confirm on the official site. Never enable auto top-up or pay-as-you-go for a “free” offer.<br>
+  额度经常变动，领取前以官网为准。“免费”活动不要开自动充值/按量付费。</p>
+  <p>MIT License · Maintained by Don457 · Data in <code>data/tools.json</code> — PRs welcome.</p>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
