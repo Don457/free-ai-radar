@@ -30,7 +30,8 @@ function matches(t) {
   if (state.nocard && !t.no_card) return false;
   if (state.expiring && !(daysUntil(t.expiry) <= 14)) return false;
   if (state.q) {
-    const hay = (t.name + " " + t.quota + " " + t.quota_zh + " " + catName(t.category)).toLowerCase();
+    const hay = (t.name + " " + t.quota + " " + t.quota_zh + " " +
+      t.claim + " " + t.claim_zh + " " + catName(t.category)).toLowerCase();
     if (!hay.includes(state.q.toLowerCase())) return false;
   }
   return true;
@@ -38,8 +39,13 @@ function matches(t) {
 
 function render() {
   const grid = document.getElementById("grid");
+  // Soonest expiry first, but already-expired offers sink to the
+  // bottom instead of pinning themselves to the top forever.
   const list = state.tools.filter(matches)
-    .sort((a, b) => daysUntil(a.expiry) - daysUntil(b.expiry));
+    .sort((a, b) => {
+      const da = daysUntil(a.expiry), db = daysUntil(b.expiry);
+      return (da < 0) - (db < 0) || da - db;
+    });
   document.getElementById("count").textContent =
     list.length + " tools / 个工具";
   document.getElementById("empty").hidden = list.length > 0;
@@ -75,14 +81,24 @@ function render() {
 }
 
 async function init() {
-  const res = await fetch("data/tools.json");
-  const data = await res.json();
-  state.tools = data.tools;
-  state.cats = data.categories;
-  document.getElementById("updated").textContent =
-    "Data updated / 数据更新：" + data.updated;
-  renderCats();
-  render();
+  try {
+    const res = await fetch("data/tools.json");
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    state.tools = data.tools;
+    state.cats = data.categories;
+    document.getElementById("updated").textContent =
+      "Data updated / 数据更新：" + data.updated;
+    renderCats();
+    render();
+  } catch (err) {
+    // e.g. opened via file:// where fetch of local JSON is blocked.
+    document.getElementById("count").textContent =
+      "Could not load data/tools.json (" + err.message + "). " +
+      "Serve this folder over HTTP instead, e.g. python3 -m http.server. / " +
+      "数据加载失败，请用本地服务器打开（如 python3 -m http.server），" +
+      "不要直接双击 index.html。";
+  }
 }
 
 document.getElementById("search").addEventListener("input", (e) => {

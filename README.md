@@ -30,13 +30,19 @@ no build step and no backend.
 ## Verify the data
 
 ```bash
-python3 scripts/verify.py              # check links + expiry, print report
+python3 scripts/verify.py              # schema + links + expiry, print report
 python3 scripts/verify.py --write-report
-python3 scripts/verify.py --skip-links # offline expiry check only
+python3 scripts/verify.py --skip-links # offline: schema + expiry only
+python3 scripts/verify.py --skip-links --today 2027-01-03  # preview a future date
+python3 -m unittest discover -s tests  # offline tests for the verifier
 ```
 
-Exit code is non-zero if a link is dead or an offer has expired, so it
-drops straight into cron or GitHub Actions.
+Exit code is non-zero if the data schema is invalid, a link is dead,
+or an offer has expired, so it drops straight into cron or GitHub
+Actions. Data not updated in 45+ days and unknown extra fields are
+warnings only. Expired offers are also badged on the site and sorted
+to the bottom; `--today` lets you preview which entries will expire
+by a given date before they do.
 
 ## Contributing
 
@@ -48,8 +54,21 @@ Edit `data/tools.json` and open a PR. Rules for new entries:
 4. Never enable auto top-up / pay-as-you-go to claim a “free” offer,
    and say so in the claim notes when a site pushes it.
 
-Quotas change often — entries carry an `updated` date and the verify
-script flags stale offers. Always confirm on the official site.
+Quotas change often — the data file carries an `updated` date and the
+verify script flags stale offers. Always confirm on the official site.
+
+Each entry in `data/tools.json` has exactly these fields (the verify
+script rejects anything else, so run it before opening a PR):
+
+| Field | Type | Meaning |
+|---|---|---|
+| `name` | string | Tool name (unique, case-insensitive) |
+| `category` | string | One of the `categories[].id` values |
+| `quota` / `quota_zh` | string | Free quota, English / Chinese |
+| `claim` / `claim_zh` | string | How to claim, English / Chinese |
+| `url` | string | Official site, `https://` only (unique) |
+| `no_card` | boolean | `true` if no credit card is ever required |
+| `expiry` | string \| null | Offer end date `YYYY-MM-DD`, or `null` if open-ended |
 
 ## License
 
@@ -86,12 +105,16 @@ python3 -m http.server 8000
 ## 核验数据
 
 ```bash
-python3 scripts/verify.py              # 查链接+到期，打印报告
+python3 scripts/verify.py              # 查数据格式+链接+到期，打印报告
 python3 scripts/verify.py --write-report
-python3 scripts/verify.py --skip-links # 只查到期（离线）
+python3 scripts/verify.py --skip-links # 离线：只查格式+到期
+python3 scripts/verify.py --skip-links --today 2027-01-03  # 预演未来某天哪些过期
+python3 -m unittest discover -s tests  # 核验脚本的离线测试
 ```
 
-有死链或已过期活动时退出码非零，可直接挂 cron 或 GitHub Actions。
+数据格式不对、有死链或活动已过期时退出码非零，可直接挂 cron 或
+GitHub Actions；数据超过 45 天没更新、多余字段只警告不报错。
+已过期条目在网站上会打过期标记并沉到列表底部。
 
 ## 参与贡献
 
@@ -103,6 +126,12 @@ python3 scripts/verify.py --skip-links # 只查到期（离线）
 4. 领“免费”活动绝不开自动充值/按量付费，站点有此诱导时在备注里写明。
 
 额度经常变动，数据带更新日期，核验脚本会标记过期条目。领取前请以官网为准。
+
+`data/tools.json` 每条只有这些字段（核验脚本会拦截多余/缺失字段，
+提 PR 前先跑一遍）：`name` 名称（不重名）、`category` 分类 id、
+`quota`/`quota_zh` 额度（英/中）、`claim`/`claim_zh` 领取方式（英/中）、
+`url` 官网（必须 https、不重复）、`no_card` 是否免绑卡（布尔）、
+`expiry` 到期日 `YYYY-MM-DD` 或 `null`（长期有效）。
 
 ## 许可证
 
