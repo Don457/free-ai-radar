@@ -64,6 +64,21 @@ def check_url_get(url: str) -> tuple[bool, str]:
         return False, type(e).__name__
 
 
+def _normalized_url(url: str) -> str:
+    """Canonical form for duplicate detection.
+
+    Exact-string comparison misses the same site listed twice as
+    e.g. https://Example.com and https://example.com:443/ .
+    """
+    parsed = urllib.parse.urlparse(url.strip())
+    host = (parsed.hostname or "").lower()
+    port = parsed.port
+    netloc = host if port in (None, 443) else f"{host}:{port}"
+    path = parsed.path.rstrip("/") or "/"
+    query = f"?{parsed.query}" if parsed.query else ""
+    return f"https://{netloc}{path}{query}"
+
+
 def _parse_date(value) -> date | None:
     if not isinstance(value, str):
         return None
@@ -138,12 +153,24 @@ def validate_data(data, today: date) -> tuple[list[str], list[str]]:
         url = tool.get("url")
         if isinstance(url, str) and url.strip():
             parsed = urllib.parse.urlparse(url)
-            if parsed.scheme != "https" or not parsed.netloc:
+            if parsed.scheme != "https" or not parsed.hostname:
                 problems.append(f"{label}: 'url' must be an https URL, got {url!r}")
-            if url in seen_urls:
-                problems.append(f"{label}: duplicate url also used by "
-                                f"tools[{seen_urls[url]}]")
-            seen_urls.setdefault(url, i)
+            elif parsed.username or parsed.password:
+                # Credentials in a public listing are never intended.
+                problems.append(f"{label}: 'url' must not embed credentials")
+            elif any(ch.isspace() for ch in url.strip()):
+                problems.append(f"{label}: 'url' must not contain whitespace")
+            else:
+                try:
+                    key = _normalized_url(url)
+                except ValueError:  # e.g. out-of-range port
+                    problems.append(f"{label}: 'url' is malformed, got {url!r}")
+                else:
+                    if key in seen_urls:
+                        problems.append(
+                            f"{label}: duplicate url also used by "
+                            f"tools[{seen_urls[key]}]")
+                    seen_urls.setdefault(key, i)
         name = tool.get("name")
         if isinstance(name, str) and name.strip():
             key = name.strip().lower()

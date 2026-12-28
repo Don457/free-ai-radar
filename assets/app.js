@@ -4,7 +4,8 @@ const state = { tools: [], cats: [], cat: "all", q: "", nocard: false, expiring:
 function daysUntil(dateStr) {
   if (!dateStr) return Infinity;
   const ms = new Date(dateStr + "T23:59:59") - new Date();
-  return Math.ceil(ms / 86400000);
+  // A malformed date gives NaN, which would poison the sort below.
+  return Number.isNaN(ms) ? Infinity : Math.ceil(ms / 86400000);
 }
 
 function catName(id) {
@@ -28,7 +29,8 @@ function renderCats() {
 function matches(t) {
   if (state.cat !== "all" && t.category !== state.cat) return false;
   if (state.nocard && !t.no_card) return false;
-  if (state.expiring && !(daysUntil(t.expiry) <= 14)) return false;
+  const d = daysUntil(t.expiry);
+  if (state.expiring && !(d >= 0 && d <= 14)) return false;
   if (state.q) {
     const hay = (t.name + " " + t.quota + " " + t.quota_zh + " " +
       t.claim + " " + t.claim_zh + " " + catName(t.category)).toLowerCase();

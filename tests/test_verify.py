@@ -100,6 +100,26 @@ class ValidateDataTest(unittest.TestCase):
         self.assertTrue(any("'tools'" in p for p in problems))
 
 
+class UrlValidationTest(unittest.TestCase):
+    def test_duplicate_url_normalized(self):
+        data = valid_data()
+        data["tools"][0]["url"] = "https://Example.com"
+        twin = copy.deepcopy(data["tools"][0])
+        twin["name"] = "Other"
+        twin["url"] = "https://example.com:443/"
+        data["tools"].append(twin)
+        problems, _ = verify.validate_data(data, TODAY)
+        self.assertTrue(any("duplicate url" in p for p in problems))
+
+    def test_url_with_credentials_or_whitespace_rejected(self):
+        for url in ("https://user:secret@example.com/",
+                    "https://exa mple.com/"):
+            data = valid_data()
+            data["tools"][0]["url"] = url
+            problems, _ = verify.validate_data(data, TODAY)
+            self.assertTrue(any("'url'" in p for p in problems), url)
+
+
 class ExpiryNoteTest(unittest.TestCase):
     def test_expired_is_problem(self):
         note, is_problem = verify.expiry_note("2026-12-26", TODAY)
