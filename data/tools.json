@@ -694,6 +694,18 @@
       "expiry": null
     },
     {
+      "name": "LobbyClip (one-time trial)",
+      "category": "media",
+      "quota": "Once per Google account: one 3-second 480p AI duo video; capacity-limited",
+      "quota_zh": "每个Google账号终身一次：3秒480p AI双人视频，受容量限制",
+      "claim": "Sign in with Google during 16:00–10:00 next day Beijing time (UTC+8). No card or automatic paid conversion. Further AI videos require separate one-time credit packs from US$4.99; no subscription. Free branded PNG layout is a separate non-AI feature.",
+      "claim_zh": "北京时间16:00至次日10:00用Google登录申请，无需绑卡、不自动转付费。更多AI视频需另购4.99美元起一次性积分包，无订阅；免费品牌PNG合照排版是另一个非AI功能。",
+      "url": "https://www.lobbyclip.com/",
+      "no_card": true,
+      "expiry": null
+    },
+
+    {
       "name": "Overleaf",
       "category": "student",
       "quota": "Free LaTeX editor tier",
